@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primbon Keraton - Cek Weton & Watak</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS: Tema Kerajaan Jawa --- */
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --brown-dark: #2c1e12;
+            --brown-light: #5d4037;
+            --batik-overlay: rgba(0, 0, 0, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a110a;
+            /* Pattern Batik halus (CSS Gradient simulation) */
+            background-image: 
+                radial-gradient(circle at 50% 50%, #2c1e12 0%, #1a110a 100%),
+                repeating-linear-gradient(45deg, #2c1e12 0, #2c1e12 10px, #1a110a 10px, #1a110a 20px);
+            font-family: 'Playfair Display', serif;
+            color: var(--gold-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .frame-royal {
+            border: 4px solid var(--gold);
+            border-radius: 15px;
+            padding: 5px;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+            max-width: 600px;
+            width: 100%;
+            background: var(--brown-dark);
+            position: relative;
+        }
+
+        /* Hiasan Sudut (Corner Ornaments) */
+        .corner {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--gold);
+            transition: 0.3s;
+        }
+        .tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+        .tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+        .bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+        .br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+
+        .container {
+            border: 2px solid var(--gold-light);
+            padding: 2rem;
+            text-align: center;
+            border-radius: 10px;
+            background: linear-gradient(to bottom, #2c1e12, #180f08);
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: var(--gold);
+            text-shadow: 2px 2px 4px #000;
+            margin-bottom: 10px;
+            border-bottom: 2px solid var(--gold);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        p.subtitle {
+            font-style: italic;
+            margin-bottom: 2rem;
+            color: #bcaaa4;
+        }
+
+        /* Input Date Styles */
+        .input-group {
+            margin: 20px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: var(--gold);
+        }
+
+        input[type="date"] {
+            width: 80%;
+            padding: 12px;
+            background: #3e2723;
+            border: 2px solid var(--gold);
+            color: var(--gold-light);
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            text-align: center;
+            border-radius: 5px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* Button Styles */
+        button {
+            background: linear-gradient(to bottom, #d4af37, #b8860b);
+            color: #2c1e12;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            border: 1px solid #ffeb3b;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+            background: linear-gradient(to bottom, #f3e5ab, #d4af37);
+        }
+
+        /* Result Area */
+        #result {
+            display: none; /* Hidden by default */
+            margin-top: 30px;
+            border-top: 1px solid var(--gold);
+            padding-top: 20px;
+            animation: fadeIn 1.5s ease;
+        }
+
+        .weton-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            margin-bottom: 5px;
+        }
+
+        .neptu-badge {
+            display: inline-block;
+            background: #3e2723;
+            padding: 5px 15px;
+            border: 1px solid var(--gold);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .desc-box {
+            text-align: left;
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-left: 3px solid var(--gold);
+            margin-bottom: 15px;
+        }
+
+        .desc-title {
+            font-weight: bold;
+            color: var(--gold);
+            margin-bottom: 5px;
+            font-family: 'Cinzel', serif;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #5d4037;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 500px) {
+            h1 { font-size: 1.8rem; }
+            .weton-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="frame-royal">
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+
+        <div class="container">
+            <h1>Serat Primbon</h1>
+            <p class="subtitle">Menyingkap Tabir Watak Berdasarkan Weton Kelahiran</p>
+
+            <div class="input-group">
+                <label for="birthdate">Pilih Tanggal Lahir:</label>
+                <input type="date" id="birthdate">
+            </div>
+
+            <button onclick="ramalWeton()">Wedhar Sifat</button>
+
+            <div id="result">
+                <div class="weton-title" id="wetonName"></div>
+                <div class="neptu-badge" id="neptuValue"></div>
+
+                <div class="desc-box">
+                    <div class="desc-title">⚜️ Watak Utama</div>
+                    <p id="watakUtama"></p>
+                </div>
+
+                <div class="desc-box">
+                    <div class="desc-title">⚔️ Kekurangan (Pangeling)</div>
+                    <p id="kekurangan"></p>
+                </div>
+
+                <div class="desc-box">
+                    <div class="desc-title">💼 Pekerjaan yang Cocok</div>
+                    <p id="pekerjaan"></p>
+                </div>
+            </div>
+            
+            <div class="footer">
+                *Perhitungan berdasarkan algoritma kalender Jawa & Primbon Mataram.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA PRIMBON ---
+        
+        // Nilai Neptu
+        const neptuHari = { 'Minggu': 5, 'Senin': 4, 'Selasa': 3, 'Rabu': 7, 'Kamis': 8, 'Jumat': 6, 'Sabtu': 9 };
+        const neptuPasaran = { 'Legi': 5, 'Pahing': 9, 'Pon': 7, 'Wage': 4, 'Kliwon': 8 };
+
+        // Database Watak Berdasarkan Jumlah Neptu (Sederhana) & Pasaran
+        // Ini adalah simplifikasi dari ribuan kombinasi untuk kebutuhan web
+        
+        const watakPasaran = {
+            'Legi': "Sumela (Manis). Anda jujur, ikhlas, dan disukai banyak orang. Sering mendapatkan kemudahan dalam hidup, namun kadang kurang waspada.",
+            'Pahing': "Pahit (Gagah). Anda memiliki ambisi besar (cita-cita tinggi), pekerja keras, namun kadang mudah tersinggung dan menyimpan amarah.",
+            'Pon': "Petak (Kuning). Anda memiliki jiwa kepemimpinan, tegas, disiplin, namun kadang terlihat angkuh dan tidak mau kalah.",
+            'Wage': "Cemeng (Hitam). Anda teguh pendirian, setia, dan bicaranya tertata. Namun seringkali kaku dan sulit menerima saran orang lain.",
+            'Kliwon': "Asih (Wicara). Anda pandai bicara, berwawasan luas, dan kritis. Namun, hati-hati dengan sifat plin-plan dan mudah ingkar janji."
+        };
+
+        const watakHari = {
+            'Minggu': "Radite (Matahari). Berwibawa, mandiri, dan menonjol.",
+            'Senin': "Soma (Bulan). Lembut, perasa, dan tulus.",
+            'Selasa': "Anggara (Api). Berani, pemarah, namun setia kawan.",
+            'Rabu': "Buda (Bumi). Pendiam, tenang, dan pembimbing.",
+            'Kamis': "Respati (Angin). Bersemangat, pantang menyerah.",
+            'Jumat': "Sukra (Air). Menyejukkan, disukai banyak orang, pesolek.",
+            'Sabtu': "Tumpek (Tanah). Kuat, kokoh, pekerja keras, kadang keras kepala."
+        };
+
+        // --- LOGIKA KALKULASI WETON ---
+
+        function ramalWeton() {
+            const dateInput = document.getElementById('birthdate').value;
+            if (!dateInput) {
+                alert("Mohon isi tanggal lahir Paduka terlebih dahulu.");
+                return;
+            }
+
+            const tglLahir = new Date(dateInput);
+            
+            // Referensi Kalender: 1 Januari 1900 adalah Senin Pahing
+            // Kita gunakan epoch yang aman dan menghitung selisih hari
+            const refDate = new Date(1900, 0, 1); // 1 Jan 1900
+            const diffTime = tglLahir.getTime() - refDate.getTime();
+            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+            // Perbaikan offset hari (karena array dimulai dari 0)
+            // 1 Jan 1900 = Senin (Index 1 di array biasa, tapi kita sesuaikan logic)
+            // Array Hari JS: 0=Minggu, 1=Senin...
+            const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const namaPasaran = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'];
+
+            // Hitung Index Hari
+            let dayIndex = tglLahir.getDay(); // 0-6 (Minggu-Sabtu)
+            const hari = namaHari[dayIndex];
+
+            // Hitung Index Pasaran
+            // 1 Jan 1900 = Pahing (Index 1). 
+            // Kita perlu logic modulus yang akurat terhadap selisih hari.
+            // Jika diffDays negatif (sebelum 1900), logic ini perlu penyesuaian, tapi asumsi user lahir > 1900.
+            let pasaranIndex = (diffDays + 1) % 5; 
+            // (+1 karena refDate adalah Pahing, yang merupakan index ke-1. Jika refDate Legi index 0)
+            if (pasaranIndex < 0) pasaranIndex += 5;
+            
+            const pasaran = namaPasaran[pasaranIndex];
+
+            // Hitung Neptu
+            const nHari = neptuHari[hari];
+            const nPasaran = neptuPasaran[pasaran];
+            const totalNeptu = nHari + nPasaran;
+
+            // Generate Teks Hasil
+            const wetonFull = `${hari} ${pasaran}`;
+            const neptuText = `Neptu: ${nHari} + ${nPasaran} = ${totalNeptu}`;
+            
+            // Logika Watak (Gabungan Hari & Pasaran untuk variasi)
+            const deskripsiWatak = `${watakHari[hari]} Dipadukan dengan energi ${watakPasaran[pasaran]} Orang dengan weton ini biasanya memiliki kharisma tersendiri.`;
+            
+            // Logika Pekerjaan (Berdasarkan Neptu/Kategori umum)
+            let job = "";
+            let weakness = "";
+
+            if (totalNeptu >= 15) {
+                job = "Pemimpin, Pejabat, Pengusaha Besar (Kharisma Tinggi).";
+                weakness = "Cenderung otoriter dan sulit dibantah.";
+            } else if (totalNeptu >= 11) {
+                job = "Pedagang, Guru, Seniman (Kreatif & Luwes).";
+                weakness = "Mudah bosan dan kadang kurang fokus.";
+            } else {
+                job = "Karyawan, Abdi Negara, Petani/Peternak (Tekun & Sabar).";
+                weakness = "Sering merasa rendah diri dan pesimis.";
+            }
+
+            // Tampilkan ke HTML
+            document.getElementById('wetonName').innerText = wetonFull;
+            document.getElementById('neptuValue').innerText = neptuText;
+            document.getElementById('watakUtama').innerText = deskripsiWatak;
+            document.getElementById('kekurangan').innerText = weakness;
+            document.getElementById('pekerjaan').innerText = job;
+
+            // Show Result Box
+            document.getElementById('result').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
